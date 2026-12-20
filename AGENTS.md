@@ -1,6 +1,7 @@
 # AGENTS.md — CinemaScope (movies-series-tracker)
 
-Personal Movies and TV Series watchlist manager.
+Personal Movies and TV Series watchlist manager. Live target: `https://cinemascope.bhargav.fyi/` (Cloudflare Pages via `deploy.sh`).
+Releases: local build + direct Cloudflare upload (`deploy.sh`); scheduled refresh runs on the Mac mini (`ops/install-macmini.sh`). GitHub Actions runs only on manual dispatch or GitHub web-UI commits.
 Static frontend (no build step) + Python admin backend.
 
 ---

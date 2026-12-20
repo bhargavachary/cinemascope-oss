@@ -9,9 +9,13 @@ on:
       - 'data/library.json'
       - 'scripts/update_readme.py'
       - '.github/workflows/update-readme.yml'
+  workflow_dispatch:
 
 jobs:
   update-readme:
+    # Build-and-release rule: README refreshes run locally / on the Mac mini.
+    # Actions runs only on manual dispatch or commits made in the GitHub web UI.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.committer.name == 'GitHub') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

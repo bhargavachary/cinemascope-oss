@@ -67,9 +67,15 @@ class TestServerAPIs(unittest.TestCase):
         self.assertIn("omdb_configured", data)
         self.assertIn("tmdb_configured", data)
 
-    def test_cors_headers_present(self):
-        resp = self.client.get("/api/health")
-        self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "*")
+    def test_cors_headers_loopback_only(self):
+        resp_local = self.client.get("/api/health", headers={"Origin": "http://127.0.0.1:8080"})
+        self.assertEqual(resp_local.headers.get("Access-Control-Allow-Origin"), "http://127.0.0.1:8080")
+
+        resp_remote = self.client.get("/api/health", headers={"Origin": "https://evil.example"})
+        self.assertIsNone(resp_remote.headers.get("Access-Control-Allow-Origin"))
+
+        resp_none = self.client.get("/api/health")
+        self.assertIsNone(resp_none.headers.get("Access-Control-Allow-Origin"))
 
     def test_get_library(self):
         resp = self.client.get("/api/library")

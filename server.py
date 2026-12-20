@@ -350,9 +350,16 @@ def refresh_metadata(item):
 
 @app.after_request
 def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    origin = request.headers.get("Origin", "")
+    if origin.startswith(("http://127.0.0.1:", "http://localhost:", "http://[::1]:")) or origin in (
+        "http://127.0.0.1",
+        "http://localhost",
+        "http://[::1]",
+    ):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
     return response
 
 
@@ -558,6 +565,7 @@ def api_enrich_item(item_id):
 
 
 if __name__ == "__main__":
+    host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", 8080))
-    print(f"\nLocal admin server running at http://localhost:{port}\n")
-    app.run(host="0.0.0.0", port=port)
+    print(f"\nLocal admin server running at http://{host}:{port}\n")
+    app.run(host=host, port=port)
